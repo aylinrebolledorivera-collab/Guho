@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <meta name="description" content="Aylin, asistente de IA para profesionales hispanohablantes.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Aylin — Asistente de IA</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Aylin inicio">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>Aylin</span>
+        </a>
+        <div class="top-actions">
+          <button class="install-app" id="install-app" type="button" hidden>Instalar app</button>
+          <button class="guide-button" id="open-guide" type="button">Guía y demo</button>
+        </div>
+        <div class="top-actions">
+          <div class="status" id="status"><span></span> Conectando</div>
+          <button class="password-button" id="open-password" type="button" hidden>Cambiar contraseña</button>
+          <button class="logout" id="logout" type="button" hidden>Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section class="auth-panel" id="auth-panel" aria-labelledby="auth-title" hidden>
+        <div class="auth-card">
+          <p class="eyebrow">Asistente para tu trabajo</p>
+          <h1 id="auth-title">Inicia sesión en Aylin</h1>
+          <p class="auth-intro">Tu cuenta, consumo mensual y suscripción se gestionan por separado de los demás clientes.</p>
+          <form id="login-form" class="auth-form">
+            <label for="login-email">Correo</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button type="submit">Iniciar sesión</button>
+          </form>
+          <form id="register-form" class="auth-form" hidden>
+            <label for="register-email">Correo</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="register-password">Contraseña (mínimo 12 caracteres)</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+            <button type="submit">Crear cuenta de piloto</button>
+          </form>
+          <p class="auth-error" id="auth-error" role="alert" hidden></p>
+          <p class="auth-switch" id="auth-switch"></p>
+          <p class="disclaimer">
+            El acceso de pago se activa manualmente después de confirmar el pago.
+            No incluyas contraseñas ni datos sensibles en el chat.
+            <a href="/privacy">Privacidad</a> · <a href="/terms">Términos</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="account-panel" id="account-panel" hidden aria-live="polite">
+        <h1 id="account-title"></h1>
+        <p id="account-description"></p>
+        <p id="account-detail"></p>
+      </section>
+
+      <section class="chat" id="chat-panel" aria-label="Conversación" hidden>
+        <div class="account-bar">
+          <span id="account-email"></span>
+          <span id="usage-label"></span>
+        </div>
+        <div class="modebar">
+          <label for="mode">Modo</label>
+          <select id="mode" name="mode">
+            <option value="general">Asistente general</option>
+            <option value="redactar">Redactar</option>
+            <option value="resumir">Resumir</option>
+            <option value="planificar">Planificar</option>
+            <option value="explicar">Explicar</option>
+          </select>
+          <button class="export" id="export" type="button">Exportar</button>
+          <button class="clear" id="clear" type="button">Borrar</button>
+        </div>
+        <div class="messages" id="messages" aria-live="polite">
+          <article class="message assistant">
+            <div class="avatar" aria-hidden="true">A</div>
+            <div>
+              <strong>Aylin</strong>
+              <p>Hola. Soy tu asistente. Puedes pedirme ayuda para redactar, analizar una idea o organizar información.</p>
+            </div>
+          </article>
+        </div>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="prompt">Mensaje</label>
+          <textarea id="prompt" name="prompt" rows="1" maxlength="12000"
+            placeholder="Escribe un mensaje..." required></textarea>
+          <button id="send" type="submit" aria-label="Enviar mensaje">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20V4m0 0-6 6m6-6 6 6"></path>
+            </svg>
+          </button>
+        </form>
+        <p class="disclaimer">
+          Aylin puede cometer errores. No compartas contraseñas ni datos sensibles.
+          El historial no se guarda en el servidor.
+          <a href="/privacy">Privacidad</a> · <a href="/terms">Términos</a>
+        </p>
+      </section>
+    </main>
+    <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
+      <div class="guide-header">
+        <div>
+          <p class="eyebrow">Ayuda rápida</p>
+          <h2 id="guide-title">Guía y demo de Aylin</h2>
+        </div>
+        <button class="dialog-close" id="close-guide" type="button" aria-label="Cerrar guía">×</button>
+      </div>
+      <div class="guide-content">
+        <section>
+          <h3>¿Qué hace Aylin?</h3>
+          <p>Ayuda a crear borradores, resumir textos, explicar conceptos y convertir objetivos en planes. Revisa las respuestas: pueden contener errores.</p>
+          <ul>
+            <li><strong>General:</strong> preguntas, ideas y conversación de trabajo.</li>
+            <li><strong>Redactar:</strong> correos, propuestas, publicaciones y cambios de tono.</li>
+            <li><strong>Resumir:</strong> puntos clave, decisiones y siguientes pasos.</li>
+            <li><strong>Planificar:</strong> tareas ordenadas y criterios de éxito.</li>
+            <li><strong>Explicar:</strong> conceptos con lenguaje sencillo y ejemplos.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Cómo obtener mejores resultados</h3>
+          <ol>
+            <li>Di qué resultado necesitas y para quién.</li>
+            <li>Añade contexto no sensible y el tono o la longitud deseados.</li>
+            <li>Pide una revisión o formato concreto si hace falta.</li>
+          </ol>
+          <p class="prompt-example">“Redacta un correo breve y cordial para reprogramar una reunión al jueves. No inventes motivos.”</p>
+        </section>
+        <section class="demo-section">
+          <h3>Prueba de muestra (no usa IA ni consume cuota)</h3>
+          <p>Elige una muestra para ver una respuesta ficticia de demostración. No se envía al servidor.</p>
+          <div class="demo-choices">
+            <button type="button" data-demo="resumir">Resumen de reunión</button>
+            <button type="button" data-demo="redactar">Correo profesional</button>
+            <button type="button" data-demo="planificar">Plan semanal</button>
+          </div>
+          <div class="demo-transcript" id="demo-transcript" aria-live="polite">
+            <p>Selecciona una muestra para ver cómo se organiza una respuesta.</p>
+          </div>
+        </section>
+        <section>
+          <h3>Instalar en Android</h3>
+          <ol>
+            <li>Abre el enlace HTTPS de Aylin en Chrome para Android.</li>
+            <li>Toca “Instalar app” cuando aparezca o abre el menú ⋮ y elige “Instalar aplicación” / “Añadir a pantalla de inicio”.</li>
+            <li>Confirma. Aylin aparecerá como icono y abrirá en una ventana propia.</li>
+          </ol>
+          <p>La instalación PWA requiere HTTPS y conexión para iniciar sesión. La app almacena archivos de interfaz para abrir el shell sin conexión, pero chat, cuenta y sincronización necesitan Internet.</p>
+        </section>
+        <p class="guide-warning">Seguridad: no pegues contraseñas, secretos, datos bancarios o documentos confidenciales. El historial no se conserva en Aylin, pero los mensajes enviados a un proveedor de IA están sujetos a sus políticas.</p>
+      </div>
+    </dialog>
+    <dialog class="password-dialog" id="password-dialog" aria-labelledby="password-title">
+      <form id="password-form" class="password-form">
+        <div class="password-header">
+          <div>
+            <p class="eyebrow">Seguridad de la cuenta</p>
+            <h2 id="password-title">Cambiar contraseña</h2>
+          </div>
+          <button class="dialog-close" id="close-password" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <label for="current-password">Contraseña actual</label>
+        <input id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+        <label for="new-password">Contraseña nueva (mínimo 12 caracteres)</label>
+        <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <label for="confirm-password">Repite la contraseña nueva</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <p class="password-error" id="password-error" role="alert" hidden></p>
+        <button type="submit">Cambiar y cerrar sesión</button>
+      </form>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
